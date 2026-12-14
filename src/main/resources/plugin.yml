@@ -1,0 +1,44 @@
+name: GlacedQueue
+version: ${project.version}
+main: club.glaced.queue.GlacedQueuePlugin
+author: Glaced Club
+description: Distributed cross-server queue system backed by Redis.
+api-version: "1.13"
+folia-supported: true
+softdepend:
+  - PlaceholderAPI
+
+commands:
+  queue:
+    description: Join a queue for a server or a group.
+    usage: /queue <server|group>
+    aliases: [coda, joinqueue, jq]
+  leavequeue:
+    description: Leave one or all active queues.
+    usage: /leavequeue [server]
+    aliases: [lq, unqueue]
+  queueadmin:
+    description: GlacedQueue admin commands.
+    usage: /queueadmin <subcommand>
+    aliases: [qadmin, qa]
+    permission: glacedqueue.admin
+
+permissions:
+  glacedqueue.admin:
+    description: Access to admin queue commands.
+    default: op
+  glacedqueue.skip:
+    description: Skip the queue instantly.
+    default: false
+  glacedqueue.vip:
+    description: Increased queue limit.
+    default: false
+  glacedqueue.priority.staff:
+    description: Staff priority.
+    default: false
+  glacedqueue.priority.mvp:
+    description: MVP priority.
+    default: false
+  glacedqueue.priority.vip:
+    description: VIP priority.
+    default: false

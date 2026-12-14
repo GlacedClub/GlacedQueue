@@ -1,0 +1,129 @@
+# GlacedQueue by Glaced Club
+#
+# Install the same jar on every backend server and point them all at the same
+# Redis. Set "is-hub" to true on the lobbies players wait in, false on the
+# servers they are sent to.
+#
+# Placeholders: {server} {queue} {pos} {eta} {limit} {rank} {player} {count}
+
+server-id: "LOBBY-1"
+is-hub: true
+
+redis:
+  host: "127.0.0.1"
+  port: 6379
+  password: ""
+  timeout: 2000
+
+# A group maps a logical target to multiple backend servers. Players queue
+# for the group and the balancer sends them to the member with the most
+# free slots. A server listed in a group also processes that group's queue.
+# groups:
+#   bedwars:
+#     - BEDWARS-1
+#     - BEDWARS-2
+#     - BEDWARS-3
+groups: {}
+
+settings:
+  notify-interval: 20
+  process-interval: 40
+  max-process-per-tick: 5
+  # Seconds a player keeps their previous position after disconnecting (0 = off).
+  rejoin-grace-seconds: 120
+  eta-default-seconds-per-player: 10
+  eta-sample-size: 50
+
+# Connecting a player to a destination that is registered but not ready to
+# accept joins yet (starting up, proxy not aware of it, ...). The connect
+# request is resent every retry-interval-seconds, up to max-attempts times,
+# while the player keeps their place. If every attempt fails, the player goes
+# back to the very front of the queue and a new round starts automatically.
+transfer:
+  retry-interval-seconds: 4
+  max-attempts: 6
+
+# Aging: players who wait long enough climb one priority tier per pass, so
+# low-rank players are never starved. They never rise above floor-tier
+# (0 = top level, 1 = just below it).
+aging:
+  enabled: true
+  after-seconds: 120
+  interval-seconds: 30
+  floor-tier: 1
+
+# Autoscale hook: when a queue stays above the threshold, a QueueScaleEvent is
+# fired and, if set, a JSON POST is sent to the webhook (Pterodactyl, Docker...).
+autoscale:
+  enabled: false
+  queue-threshold: 20
+  sustained-seconds: 60
+  cooldown-seconds: 300
+  webhook-url: ""
+
+# Anonymous usage statistics (number of servers and players using GlacedQueue).
+# Also controlled globally by plugins/bStats/config.yml.
+metrics:
+  enabled: true
+
+# Read-only JSON endpoint: GET /queues. Use a token if you bind to a public IP.
+http:
+  enabled: false
+  bind: "127.0.0.1"
+  port: 8085
+  token: ""
+
+# Higher weight = higher priority. FIFO is preserved within the same level.
+# The default level (no permission) has weight 0.
+priority:
+  levels:
+    - permission: "glacedqueue.priority.staff"
+      weight: 1000
+      name: "Staff"
+    - permission: "glacedqueue.priority.mvp"
+      weight: 500
+      name: "MVP"
+    - permission: "glacedqueue.priority.vip"
+      weight: 100
+      name: "VIP"
+
+skip:
+  permission: "glacedqueue.skip"
+  use-tokens: true
+
+limits:
+  default: 2
+  vip: 5
+  vip-permission: "glacedqueue.vip"
+
+actionbar:
+  prefix: "&b&lGlacedQueue &8» "
+  separator: " &8| "
+  server-format: "&b%server%: &f#%pos%"
+  server-format-eta: "&b%server%: &f#%pos% &8(&7~%eta%s&8)"
+  # Shown while a player is being connected to the destination.
+  connecting-format: "&fConnecting to &b%server% &8(&7try %attempt%/%max%&8)"
+  show-eta: true
+
+messages:
+  prefix: "&b&lGlacedQueue &8» "
+  no-queue: "&cThere is no queue named &f{queue}&c."
+  usage: "&7Usage: &f/queue &b<server|group>"
+  already-connected: "&cYou are already connected to this server."
+  already-in-queue: "&cYou are already in the queue for &f{server}&c."
+  limit-reached: "&cYou reached the queue limit (&f{limit}&c). &bA higher rank raises it."
+  added-to-queue: "&7You joined the queue for &b{server}&7."
+  added-to-queue-paused: "&7You joined the queue for &b{server}&7. &8(&7paused&8)"
+  priority-detected: "&7Your &b{rank} &7rank lets you skip part of the queue."
+  grace-restored: "&bWelcome back! &7Your previous queue position was restored."
+  skip-used: "&bSkip activated! &7You jumped to the front of the queue."
+  left-queue: "&7You left the queue for &b{server}&7."
+  left-all-queues: "&7You left all queues."
+  not-in-queue: "&cYou are not in the queue for &f{server}&c."
+  no-active-queues: "&cYou are not in any queue."
+  list-header: "&8&m-----------------&r &b&lYour queues &8&m-----------------"
+  list-line: " &8• &b{server} &8» &7position &f#{pos} &8| &7wait &f~{eta}s"
+  list-line-connecting: " &8• &b{server} &8» &fconnecting..."
+  list-empty: "&7You are not in any queue."
+  destination-not-ready: "&b{server} &7isn't ready yet. &fYou keep your place at the front of the queue."
+  eta-info: "&7Estimated wait for &b{server}&7: &f{eta}s&7."
