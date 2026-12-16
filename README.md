@@ -3,10 +3,10 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Minecraft-1.7%2B-7DD3FC?style=flat-square" alt="Minecraft 1.7+">
-  <img src="https://img.shields.io/badge/Spigot%20%7C%20Paper%20%7C%20Folia-supported-7DD3FC?style=flat-square" alt="Spigot, Paper and Folia">
-  <img src="https://img.shields.io/badge/Java-8%2B-7DD3FC?style=flat-square" alt="Java 8+">
-  <img src="https://img.shields.io/badge/License-GPL--3.0-7DD3FC?style=flat-square" alt="GPL-3.0">
+  <img src="https://img.shields.io/badge/Minecraft-1.7%2B-0E52FD?style=flat-square" alt="Minecraft 1.7+">
+  <img src="https://img.shields.io/badge/Spigot%20%7C%20Paper%20%7C%20Folia-supported-0E52FD?style=flat-square" alt="Spigot, Paper and Folia">
+  <img src="https://img.shields.io/badge/Java-8%2B-0E52FD?style=flat-square" alt="Java 8+">
+  <img src="https://img.shields.io/badge/License-GPL--3.0-0E52FD?style=flat-square" alt="GPL-3.0">
 </p>
 
 **GlacedQueue** is a distributed cross-server queue system for Minecraft networks. Every server shares the same queues through Redis: players wait in the lobbies, and the destination servers pull them in as soon as they have room. The same jar runs everywhere, and one setting decides whether a server is a lobby or a destination.
